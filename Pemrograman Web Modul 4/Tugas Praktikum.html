@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toko Elektronik Cepat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12181F; --surface:#1B232C; --surface2:#222C36; --border:rgba(255,255,255,.08);
+    --amber:#FFB020; --teal:#2DD4BF; --text:#F4F7F6; --muted:#8A97A0; --danger:#FF6B6B;
+    --paper:#FBF7EC; --ink:#2B2B26;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background-color:var(--bg); color:var(--text);
+    background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.05) 1px, transparent 0);
+    background-size:22px 22px;
+    font-family:'Inter',sans-serif;
+  }
+  h1,h2,h3,h4,.display{ font-family:'Space Grotesk',sans-serif; }
+  .mono{ font-family:'IBM Plex Mono',monospace; }
+
+  /* ===== TOPBAR ===== */
+  .topbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 32px; border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg, rgba(255,255,255,.03), transparent);
+    flex-wrap:wrap; gap:12px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand .bolt{ font-size:22px; color:var(--amber); }
+  .brand-text .title{ font-size:1.15rem; font-weight:700; letter-spacing:.3px; }
+  .brand-text .tag{ font-size:.72rem; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; }
+  .clock-box{
+    background:#0B1116; border:1px solid var(--border); border-radius:8px;
+    padding:8px 16px; text-align:right;
+  }
+  .clock-box .label{ font-size:.6rem; color:var(--teal); letter-spacing:2px; text-transform:uppercase; }
+  .clock-box .time{ font-size:1.05rem; color:var(--teal); letter-spacing:2px; }
+  .clock-box .date{ font-size:.68rem; color:var(--muted); letter-spacing:1px; margin-top:2px; }
+
+  /* ===== LAYOUT ===== */
+  .wrap{ max-width:1180px; margin:0 auto; padding:32px; }
+  .grid{ display:grid; grid-template-columns:1.4fr 1fr; gap:28px; }
+  @media (max-width:900px){ .grid{ grid-template-columns:1fr; } }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    padding:22px; margin-bottom:24px;
+  }
+  .panel-title{ font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin:0 0 14px; }
+
+  /* ===== PRODUCT DISPLAY ===== */
+  .stage{ position:relative; border-radius:12px; overflow:hidden; background:#000; }
+  #slideshow-image{ width:100%; height:300px; object-fit:cover; display:block; opacity:.95; }
+  .stage-nav{
+    position:absolute; top:50%; transform:translateY(-50%); width:100%;
+    display:flex; justify-content:space-between; padding:0 10px;
+  }
+  .nav-btn{
+    background:rgba(11,17,22,.65); border:1px solid var(--border); color:var(--text);
+    width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1rem;
+    display:flex; align-items:center; justify-content:center; transition:.15s;
+  }
+  .nav-btn:hover{ background:var(--amber); color:#1a1204; }
+  .dots{ display:flex; justify-content:center; gap:6px; margin-top:12px; }
+  .dot{ width:7px; height:7px; border-radius:50%; background:var(--border); transition:.2s; }
+  .dot.active{ background:var(--amber); width:18px; border-radius:5px; }
+
+  .prod-name{ margin:16px 0 4px; font-size:1.4rem; }
+  .prod-price{ color:var(--amber); font-size:1.3rem; font-weight:600; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chip{
+    font-size:.72rem; background:var(--surface2); border:1px solid var(--border);
+    color:var(--teal); padding:5px 11px; border-radius:20px; letter-spacing:.3px;
+  }
+
+  /* ===== DAFTAR PRODUK ===== */
+  .prod-item{
+    display:flex; gap:12px; align-items:center; padding:12px; border-radius:10px;
+    border:1px solid transparent; cursor:pointer; margin-bottom:8px; transition:.15s;
+  }
+  .prod-item:hover{ background:var(--surface2); }
+  .prod-item.active{ background:var(--surface2); border-color:var(--amber); }
+  .prod-item img{ width:52px; height:52px; object-fit:cover; border-radius:8px; }
+  .prod-item .n{ font-weight:600; font-size:.92rem; }
+  .prod-item .p{ font-size:.8rem; color:var(--teal); }
+
+  /* ===== FORM ===== */
+  label.f-label{ font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:6px; }
+  .f-control{
+    width:100%; background:var(--surface2); border:1px solid var(--border); color:var(--text);
+    border-radius:8px; padding:10px 12px; font-family:'Inter'; margin-bottom:16px; outline:none;
+  }
+  .f-control:focus{ border-color:var(--amber); box-shadow:0 0 0 3px rgba(255,176,32,.15); }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:480px){ .row2{ grid-template-columns:1fr; } }
+  .btn-order{
+    width:100%; background:var(--amber); color:#1a1204; border:none; border-radius:8px;
+    padding:13px; font-weight:700; letter-spacing:.4px; cursor:pointer; font-size:.95rem;
+    transition:.15s;
+  }
+  .btn-order:hover{ filter:brightness(1.08); }
+  .err-msg{ color:var(--danger); font-size:.8rem; display:block; margin:-8px 0 12px; min-height:1em; }
+
+  /* ===== STRUK (signature element) ===== */
+  #strukArea{ display:none; }
+  .receipt{
+    position:relative; background:var(--paper); color:var(--ink); border-radius:2px;
+    padding:24px 22px 26px; font-family:'IBM Plex Mono',monospace; font-size:.85rem;
+    animation:printOut .35s ease-out;
+  }
+  .receipt::after{
+    content:""; position:absolute; left:0; right:0; bottom:-11px; height:16px;
+    background:
+      linear-gradient(-45deg, var(--bg) 8px, transparent 8px) 0 0/16px 16px repeat-x,
+      linear-gradient(45deg, var(--bg) 8px, transparent 8px) 0 0/16px 16px repeat-x;
+    background-color:var(--paper);
+  }
+  @keyframes printOut{ from{ transform:translateY(-14px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
+  .receipt h5{ text-align:center; margin:0 0 4px; letter-spacing:1px; }
+  .receipt .sub{ text-align:center; font-size:.7rem; color:#6b6b62; margin-bottom:14px; }
+  .receipt .line{ border-top:1px dashed #b8b2a0; margin:10px 0; }
+  .receipt .row{ display:flex; justify-content:space-between; margin:3px 0; }
+  .receipt .total{ font-size:1.05rem; font-weight:600; }
+  .cut-line{ text-align:center; font-size:.7rem; color:var(--muted); margin-top:22px; letter-spacing:2px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="bolt">⚡</span>
+    <div class="brand-text">
+      <div class="title">TOKO ELEKTRONIK CEPAT</div>
+      <div class="tag">Kasir Digital · Cepat & Praktis</div>
+    </div>
+  </div>
+  <div class="clock-box">
+    <div class="label">Live Terminal</div>
+    <div class="time mono" id="jam">--:--:--</div>
+    <div class="date mono" id="tanggal">-- --- ----</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+
+    <!-- KIRI: display + form + struk -->
+    <div>
+      <div class="panel">
+        <p class="panel-title">Etalase Produk</p>
+        <div class="stage">
+          <img id="slideshow-image" src="" alt="Gambar Produk">
+          <div class="stage-nav">
+            <button class="nav-btn" onclick="gantiGambar(-1)">‹</button>
+            <button class="nav-btn" onclick="gantiGambar(1)">›</button>
+          </div>
+        </div>
+        <div class="dots" id="dotWrap"></div>
+        <h3 class="prod-name" id="namaProdukAktif"></h3>
+        <div class="prod-price mono" id="hargaProdukAktif"></div>
+        <div class="chips" id="chipWrap"></div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title">Form Pemesanan</p>
+        <label class="f-label">Nama Pemesan</label>
+        <input type="text" class="f-control" id="namaPemesan" placeholder="Masukkan nama Anda">
+        <div class="row2">
+          <div>
+            <label class="f-label">Jumlah Pesan</label>
+            <input type="number" class="f-control" id="jumlahPesan" min="1" placeholder="1">
+          </div>
+          <div>
+            <label class="f-label">Kode Promo</label>
+            <input type="text" class="f-control" id="kodePromo" placeholder="DISKON10">
+          </div>
+        </div>
+        <small class="err-msg" id="formError"></small>
+        <button class="btn-order" onclick="prosesPesanan()">🛒 Pesan Sekarang</button>
+      </div>
+
+      <div class="panel" id="strukArea">
+        <p class="panel-title">Struk Transaksi</p>
+        <div class="receipt">
+          <h5>TOKO ELEKTRONIK CEPAT</h5>
+          <div class="sub">Jl. Digital No. 1 — Terima kasih!</div>
+          <div class="line"></div>
+          <div id="strukIsi"></div>
+        </div>
+        <div class="cut-line">✂ - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+      </div>
+    </div>
+
+    <!-- KANAN: daftar produk -->
+    <div class="panel">
+      <p class="panel-title">Rak Produk</p>
+      <div id="daftarProduk"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ================= DATA PRODUK (Array) =================
+  var produkList = [
+    { nama:"Headphone Wireless X1", harga:350000, specs:["Bluetooth 5.3","Baterai 30 Jam","Noise Cancelling"], gambar:[
+      "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=700&h=450&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=700&h=450&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1567928513899-997d98489fbd?w=700&h=450&fit=crop&auto=format"] },
+    { nama:"Smartwatch Fit Pro", harga:750000, specs:["AMOLED 1.4\"","Tahan Air IP68","Pelacak Detak Jantung"], gambar:[
+      "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=700&h=450&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1624096104992-9b4fa3a279dd?w=700&h=450&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1461141346587-763ab02bced9?w=700&h=450&fit=crop&auto=format"] },
+    { nama:"Speaker Bluetooth Mini", harga:280000, specs:["Daya 10W","Baterai 12 Jam","Tahan Percikan IPX5"], gambar:[
+      "https://images.unsplash.com/photo-1589003077984-894e133dabab?w=700&h=450&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1507878566509-a0dbe19677a5?w=700&h=450&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1547052178-7f2c5a20c332?w=700&h=450&fit=crop&auto=format"] },
+    { nama:"Smartphone Android S9", harga:2500000, specs:["RAM 8/128GB","Kamera 108MP","Baterai 5000mAh"], gambar:[
+      "https://images.unsplash.com/photo-1603184017968-953f59cd2e37?w=700&h=450&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700&h=450&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1480694313141-fce5e697ee25?w=700&h=450&fit=crop&auto=format"] }
+  ];
+
+  var produkAktifIndex = 0;
+  var gambarAktifIndex = 0;
+
+  // ================= TANGGAL & JAM DINAMIS (Objek Date) =================
+  function updateJam() {
+    var s = new Date();
+    var jam = (s.getHours()<10?"0":"") + s.getHours();
+    var menit = (s.getMinutes()<10?"0":"") + s.getMinutes();
+    var detik = (s.getSeconds()<10?"0":"") + s.getSeconds();
+    document.getElementById("jam").innerText = jam + ":" + menit + ":" + detik;
+
+    var hariList = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+    var bulanList = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+    var tglString = hariList[s.getDay()] + ", " + s.getDate() + " " + bulanList[s.getMonth()] + " " + s.getFullYear();
+    document.getElementById("tanggal").innerText = tglString;
+  }
+  setInterval(updateJam, 1000);
+  updateJam();
+
+  // ================= SLIDESHOW GAMBAR =================
+  function tampilkanGambar() {
+    var p = produkList[produkAktifIndex];
+    document.getElementById("slideshow-image").src = p.gambar[gambarAktifIndex];
+    renderDots(p.gambar.length);
+  }
+
+  function renderDots(total){
+    var w = document.getElementById("dotWrap");
+    w.innerHTML = "";
+    for(let i=0;i<total;i++){
+      var kelas = (i===gambarAktifIndex) ? "dot active" : "dot";
+      w.innerHTML += "<span class='"+kelas+"'></span>";
+    }
+  }
+
+  function gantiGambar(arah) {
+    var p = produkList[produkAktifIndex];
+    gambarAktifIndex += arah;
+    if (gambarAktifIndex >= p.gambar.length) gambarAktifIndex = 0;
+    if (gambarAktifIndex < 0) gambarAktifIndex = p.gambar.length - 1;
+    tampilkanGambar();
+  }
+
+  function formatRupiah(angka) {
+    return "Rp " + angka.toLocaleString("id-ID");
+  }
+
+  function tampilkanProdukAktif() {
+    var p = produkList[produkAktifIndex];
+    document.getElementById("namaProdukAktif").innerText = p.nama;
+    document.getElementById("hargaProdukAktif").innerText = formatRupiah(p.harga);
+    document.getElementById("chipWrap").innerHTML =
+      p.specs.map(function(s){ return "<span class='chip'>"+s+"</span>"; }).join("");
+    gambarAktifIndex = 0;
+    tampilkanGambar();
+    renderDaftarProduk();
+  }
+
+  // ================= DAFTAR PRODUK (Perulangan) =================
+  function renderDaftarProduk() {
+    var c = document.getElementById("daftarProduk");
+    c.innerHTML = "";
+    for (let i = 0; i < produkList.length; i++) {
+      var aktif = (i === produkAktifIndex) ? "active" : "";
+      c.innerHTML += "<div class='prod-item " + aktif + "' onclick='pilihProduk(" + i + ")'>" +
+        "<img src='" + produkList[i].gambar[0] + "' alt='" + produkList[i].nama + "'>" +
+        "<div><div class='n'>" + produkList[i].nama + "</div>" +
+        "<div class='p mono'>" + formatRupiah(produkList[i].harga) + "</div></div></div>";
+    }
+  }
+
+  function pilihProduk(index) {
+    produkAktifIndex = index;
+    tampilkanProdukAktif();
+  }
+
+  // ================= LOGIKA PEMESANAN =================
+  function generateOrderId() {
+    var angka = Math.floor(Math.random() * 90000) + 10000;
+    return "INV-" + angka;
+  }
+
+  function prosesPesanan() {
+    var nama = document.getElementById("namaPemesan").value.trim();
+    var jumlah = parseInt(document.getElementById("jumlahPesan").value);
+    var promo = document.getElementById("kodePromo").value.trim();
+    var errEl = document.getElementById("formError");
+
+    // Validasi Form
+    if (nama === "") {
+      errEl.innerText = "Nama pemesan tidak boleh kosong!";
+      return;
+    }
+    if (isNaN(jumlah) || jumlah <= 0) {
+      errEl.innerText = "Jumlah pesan harus diisi dan lebih dari 0!";
+      return;
+    }
+    errEl.innerText = "";
+
+    var p = produkList[produkAktifIndex];
+    var subtotal = p.harga * jumlah;
+
+    // Logika Percabangan Diskon (Objek String: toUpperCase)
+    var promoUpper = promo.toUpperCase();
+    var potongan = 0;
+    var ketPromo = "Tanpa promo";
+
+    if (promoUpper === "DISKON10") {
+      potongan = subtotal * 0.10;
+      ketPromo = "DISKON10 (10%)";
+    } else if (promoUpper !== "") {
+      ketPromo = "Kode '" + promo + "' tidak valid";
+    }
+
+    var total = subtotal - potongan;
+    var orderId = generateOrderId();
+
+    var struk = "";
+    struk += "<div class='row'><span>Order ID</span><span>"+orderId+"</span></div>";
+    struk += "<div class='row'><span>Pemesan</span><span>"+nama+"</span></div>";
+    struk += "<div class='line'></div>";
+    struk += "<div class='row'><span>"+p.nama+"</span><span>x"+jumlah+"</span></div>";
+    struk += "<div class='row'><span>Subtotal</span><span>"+formatRupiah(subtotal)+"</span></div>";
+    struk += "<div class='row'><span>Promo</span><span>"+ketPromo+"</span></div>";
+    struk += "<div class='row'><span>Potongan</span><span>-"+formatRupiah(potongan)+"</span></div>";
+    struk += "<div class='line'></div>";
+    struk += "<div class='row total'><span>TOTAL</span><span>"+formatRupiah(total)+"</span></div>";
+
+    document.getElementById("strukIsi").innerHTML = struk;
+    var area = document.getElementById("strukArea");
+    area.style.display = "none";
+    void area.offsetWidth; // reset animasi
+    area.style.display = "block";
+  }
+
+  // ================= INISIALISASI =================
+  tampilkanProdukAktif();
+</script>
+</body>
+</html>

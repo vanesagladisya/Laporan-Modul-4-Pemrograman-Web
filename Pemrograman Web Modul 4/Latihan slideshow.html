@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>Image Slideshow</title></head>
+<body>
+<h2>Galeri Pemandangan</h2>
+<img id="slideshow-image" src="" alt="Slideshow" width="500">
+<br>
+<button onclick="gantiGambar(-1)">Previous</button>
+<button onclick="gantiGambar(1)">Next</button>
+
+<script>
+  var gambar = [
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&h=300&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1706437940550-57ad678c3ef5?w=500&h=300&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1683955489281-1ccff83c06ad?w=500&h=300&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1695898137720-35a6352a4514?w=500&h=300&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1569622296640-38737c1d82de?w=500&h=300&fit=crop&auto=format"
+  ];
+  var indexGambar = 0;
+  var imageElement = document.getElementById("slideshow-image");
+
+  function tampilkanGambar() {
+    imageElement.src = gambar[indexGambar];
+  }
+
+  function gantiGambar(arah) {
+    indexGambar += arah;
+    if (indexGambar >= gambar.length) {
+      indexGambar = 0;
+    }
+    if (indexGambar < 0) {
+      indexGambar = gambar.length - 1;
+    }
+    tampilkanGambar();
+  }
+
+  tampilkanGambar();
+</script>
+</body>
+</html>
